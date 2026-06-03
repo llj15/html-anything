@@ -63,12 +63,14 @@ function readJson<T>(p: string): T | undefined {
 }
 
 const rootPkg = readJson<PackageJson>("package.json");
+const cliPkg = readJson<PackageJson>("cli/package.json");
 const nextPkg = readJson<PackageJson>("next/package.json");
 const e2ePkg = readJson<PackageJson>("e2e/package.json");
 
 requirePath(".github/workflows/ci.yml");
 requirePath(".gitignore");
 requirePath("package.json");
+requirePath("cli/package.json");
 requirePath("next/package.json");
 requirePath("e2e/package.json");
 requirePath("pnpm-lock.yaml");
@@ -77,10 +79,18 @@ requirePath("next/tsconfig.json");
 requirePath("next/next.config.ts");
 requirePath("next/postcss.config.mjs");
 requirePath("next/vitest.config.ts");
+requirePath("cli/tsconfig.json");
+requirePath("cli/scripts/build.ts");
+requirePath("cli/scripts/generate-build-info.ts");
+requirePath("cli/scripts/generate-skills.ts");
+requirePath("cli/src/index.ts");
 requirePath("e2e/playwright.config.ts");
 requirePath("e2e/tsconfig.json");
 requirePath("e2e/AGENTS.md");
 
+requireDir("cli");
+requireDir("cli/src");
+requireDir("cli/scripts");
 requireDir("next");
 requireDir("next/src");
 requireDir("next/src/app");
@@ -97,6 +107,9 @@ requireDir("e2e/scripts");
 requirePath("e2e/scripts/playwright.ts");
 requireDir("scripts");
 requirePath("scripts/guard.ts");
+requireDir("skills");
+requireDir("skills/html-anything");
+requirePath("skills/html-anything/SKILL.md");
 
 forbidPath("app", "the complete Next app lives under next/");
 forbidPath("src", "Next app source lives under next/src/");
@@ -153,6 +166,29 @@ if (nextPkg) {
   }
 }
 
+if (cliPkg) {
+  const scripts = cliPkg.scripts ?? {};
+  const requiredScripts: Record<string, string> = {
+    build: "tsx scripts/build.ts",
+    typecheck: "tsx scripts/generate-build-info.ts && tsx scripts/generate-skills.ts && tsc -p tsconfig.json --noEmit",
+  };
+
+  for (const [name, expected] of Object.entries(requiredScripts)) {
+    if (scripts[name] !== expected) {
+      failures.push(`cli/package.json script ${name} must be ${JSON.stringify(expected)}`);
+    }
+  }
+
+  if (!scripts.package?.includes("pkg dist/html-anything.cjs")) {
+    failures.push("cli/package.json script package must build native binaries with pkg");
+  }
+
+  const deps = { ...(cliPkg.dependencies ?? {}), ...(cliPkg.devDependencies ?? {}) };
+  for (const dep of ["@types/node", "@types/papaparse", "@yao-pkg/pkg", "esbuild", "papaparse", "tsx", "typescript"]) {
+    if (!deps[dep]) failures.push(`cli/package.json must declare ${dep}`);
+  }
+}
+
 if (e2ePkg) {
   const scripts = e2ePkg.scripts ?? {};
   const requiredScripts: Record<string, string> = {
@@ -177,9 +213,14 @@ requireText("e2e/playwright.config.ts", 'testDir: "./ui"');
 requireText("e2e/playwright.config.ts", "pnpm -F @html-anything/next build");
 requireText("e2e/tsconfig.json", '"ui/**/*.ts"');
 requireText("e2e/AGENTS.md", "Do not add Playwright cases under `next/`");
+requireText("pnpm-workspace.yaml", "  - cli");
 requireText("pnpm-workspace.yaml", "  - e2e");
 requireText("pnpm-workspace.yaml", "  - next");
 requireText(".gitignore", "/e2e/ui/reports/");
+requireText(".gitignore", "/cli/node_modules");
+requireText(".gitignore", "/cli/dist");
+requireText(".gitignore", "/cli/src/generated-build-info.ts");
+requireText(".gitignore", "/cli/src/generated-skills.ts");
 requireText(".gitignore", "/e2e/node_modules");
 requireText(".gitignore", "/next/node_modules");
 requireText(".gitignore", "/next/.next/");
@@ -187,6 +228,8 @@ requireText("next/vitest.config.ts", 'environment: "happy-dom"');
 requireText(".github/workflows/ci.yml", "pull_request");
 requireText(".github/workflows/ci.yml", "pnpm install --frozen-lockfile");
 requireText(".github/workflows/ci.yml", "pnpm exec tsx scripts/guard.ts");
+requireText(".github/workflows/ci.yml", "pnpm -F @html-anything/cli typecheck");
+requireText(".github/workflows/ci.yml", "pnpm -F @html-anything/cli build");
 requireText(".github/workflows/ci.yml", "pnpm -F @html-anything/next typecheck");
 requireText(".github/workflows/ci.yml", "pnpm -F @html-anything/e2e typecheck");
 requireText(".github/workflows/ci.yml", "pnpm -F @html-anything/next test");

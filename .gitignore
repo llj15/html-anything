@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/cli/node_modules
 /e2e/node_modules
 /next/node_modules
 /.pnp
@@ -27,6 +28,9 @@
 
 # production
 /build
+/cli/dist
+/cli/src/generated-build-info.ts
+/cli/src/generated-skills.ts
 
 # misc
 .DS_Store

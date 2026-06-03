@@ -168,10 +168,90 @@ Open the browser → the top bar auto-detects whichever coding-agent CLI you alr
 
 **No API key required.** We reuse the session you already have logged in (Claude / Cursor / Codex / Gemini / Copilot subscriptions all work).
 
+## CLI
+
+`html-anything` also ships an agent-friendly TypeScript CLI that can be packaged as native Windows / macOS / Linux binaries.
+
+### Install CLI + Skill
+
+Download a release asset:
+
+- `html-anything-win-x64.zip`
+- `html-anything-macos-arm64.tar.gz` / `html-anything-macos-x64.tar.gz`
+- `html-anything-linux-arm64.tar.gz` / `html-anything-linux-x64.tar.gz`
+
+macOS / Linux:
+
+```bash
+tar -xzf html-anything-macos-arm64.tar.gz
+chmod +x html-anything-macos-arm64
+mkdir -p ~/.local/bin
+mv html-anything-macos-arm64 ~/.local/bin/html-anything
+html-anything --version
+```
+
+Windows PowerShell:
+
+```powershell
+Expand-Archive .\html-anything-win-x64.zip -DestinationPath .\html-anything-cli
+Rename-Item .\html-anything-cli\html-anything-win-x64.exe html-anything.exe
+# Add .\html-anything-cli to PATH, then:
+html-anything --version
+```
+
+Install the repository-contained agent skill:
+
+```bash
+mkdir -p ~/.codex/skills
+cp -R skills/html-anything ~/.codex/skills/
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
+Copy-Item -Recurse -Force .\skills\html-anything "$env:USERPROFILE\.codex\skills\html-anything"
+```
+
+If macOS flags a downloaded binary, the release is ad-hoc signed but not notarized; after you inspect the source/release, remove quarantine with:
+
+```bash
+xattr -d com.apple.quarantine ~/.local/bin/html-anything
+```
+
+Verify downloads with `checksums.txt`.
+
+### Local Development
+
+```bash
+pnpm -F @html-anything/cli build
+node cli/dist/html-anything.cjs skill list --format json
+node cli/dist/html-anything.cjs html generate dashboard data.md --output ~/Desktop/output.html
+echo "AI Agent 架构演进的5个阶段..." | node cli/dist/html-anything.cjs html generate deck-tech-sharing - --output ~/Desktop/deck.html
+node cli/dist/html-anything.cjs html generate card-xiaohongshu notes.md
+```
+
+The CLI follows noun-verb command shape (`html generate`, `skill list`, `prompt build`, `schema`), writes structured JSON results to stdout, writes diagnostics to stderr, supports `--dry-run` with exit code `10`, and uses the same prompt wrapper plus structured-input preparation as the Web UI for text/Markdown/CSV/TSV/JSON/SQL/YAML:
+
+```text
+SHARED_DESIGN_DIRECTIVES + SKILL.md body + 【输入格式】 + 【用户内容】
+```
+
+Native binary packaging:
+
+```bash
+pnpm -F @html-anything/cli package
+```
+
+The generated binaries are written to `cli/dist/bin/`. Release tags matching `cli-v*` run `.github/workflows/release-cli.yml`, archive the binaries, sign macOS binaries ad-hoc, and upload archives plus SHA256 checksums as release assets.
+
+Agent-facing usage notes live in [`skills/html-anything/SKILL.md`](skills/html-anything/SKILL.md), following the same repository-contained skill pattern as tools like `lark-cli`.
+
 ## Workspace
 
 This repo is a small pnpm workspace:
 
+- `cli/` is the TypeScript CLI package (`@html-anything/cli`) and native binary packaging surface.
 - `next/` is the complete Next app (`@html-anything/next`).
 - `e2e/` is the browser-test package (`@html-anything/e2e`) and the only source of truth for Playwright cases.
 - root owns CI, docs, and `scripts/guard.ts`; root `package.json` intentionally does not proxy app or e2e commands.

@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "papaparse": ["./node_modules/@types/papaparse/index.d.ts"]
+    },
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": ["node", "papaparse"],
+    "typeRoots": ["./node_modules/@types", "../node_modules/@types"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/generated-build-info.ts",
+    "src/generated-skills.ts",
+    "scripts/**/*.ts",
+    "../next/src/lib/agents/**/*.ts",
+    "../next/src/lib/parsers/auto.ts",
+    "../next/src/lib/templates/shared.ts"
+  ],
+  "exclude": ["dist", "node_modules", "../next/src/lib/agents/__tests__"]
+}

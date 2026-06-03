@@ -1,0 +1,27 @@
+{
+  "name": "@html-anything/cli",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "bin": {
+    "html-anything": "dist/html-anything.cjs"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "dev": "tsx scripts/generate-build-info.ts && tsx scripts/generate-skills.ts && tsx src/index.ts",
+    "package": "tsx scripts/build.ts && pkg dist/html-anything.cjs --public --no-bytecode --compress Brotli --targets node22-win-x64,node22-linux-x64,node22-linux-arm64,node22-macos-x64,node22-macos-arm64 --out-path dist/bin",
+    "typecheck": "tsx scripts/generate-build-info.ts && tsx scripts/generate-skills.ts && tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/papaparse": "^5.5.2",
+    "@yao-pkg/pkg": "^6.7.0",
+    "esbuild": "^0.28.0",
+    "tsx": "^4.22.1",
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "papaparse": "^5.5.3"
+  },
+  "pkg": {}
+}

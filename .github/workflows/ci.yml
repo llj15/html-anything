@@ -32,6 +32,12 @@ jobs:
       - name: Guard project shape
         run: pnpm exec tsx scripts/guard.ts
 
+      - name: Typecheck CLI
+        run: pnpm -F @html-anything/cli typecheck
+
+      - name: Build CLI
+        run: pnpm -F @html-anything/cli build
+
       - name: Typecheck app
         run: pnpm -F @html-anything/next typecheck
 

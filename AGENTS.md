@@ -6,7 +6,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Workspace Shape
 
-- Root is the public harness boundary only: workspace metadata, `.github/workflows/ci.yml`, `scripts/guard.ts`, and repository docs.
+- Root is the public harness boundary only: workspace metadata, `.github/workflows/ci.yml`, `scripts/guard.ts`, top-level agent skills, and repository docs.
+- `cli/` owns the TypeScript command-line package and native binary packaging for agent-friendly HTML generation.
 - `next/` owns the complete Next application: app routes, components, app libraries, public assets, Next config, app TypeScript config, and app unit tests.
 - `e2e/` owns browser-level tests as the only source of truth: Playwright config, e2e TypeScript config, helper scripts, and flat `ui/*.test.ts` cases.
 - Do not add Playwright tests under `next/`. Do not add app source back at root `src/` or root `app/`.
@@ -16,6 +17,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 - Install: `pnpm install --frozen-lockfile`
 - Guard shape: `pnpm exec tsx scripts/guard.ts`
+- CLI typecheck: `pnpm -F @html-anything/cli typecheck`
+- CLI build: `pnpm -F @html-anything/cli build`
+- CLI package binaries: `pnpm -F @html-anything/cli package`
 - App dev: `pnpm -F @html-anything/next dev`
 - App typecheck: `pnpm -F @html-anything/next typecheck`
 - App unit tests: `pnpm -F @html-anything/next test`
